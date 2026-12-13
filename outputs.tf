@@ -34,3 +34,13 @@ output "secret_arns" {
   value       = var.secrets == null ? [] : [var.secrets.arn]
   description = "ARNs of the secrets the definition reads, for the service's execution role"
 }
+
+output "parameters" {
+  value       = local.parameter_arns
+  description = "The parameters input, each as its ARN, so other container definitions can reuse the mapping"
+}
+
+output "parameter_arns" {
+  value       = distinct(values(local.parameter_arns))
+  description = "ARNs of the SSM parameters the definition reads, for the service's execution role"
+}

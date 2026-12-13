@@ -1,4 +1,6 @@
 data "aws_region" "current" {}
+data "aws_caller_identity" "current" {}
+data "aws_partition" "current" {}
 
 locals {
   image              = join("/", var.repository == null ? [var.image] : [var.repository, var.image])
@@ -69,12 +71,21 @@ locals {
   image_digest    = !var.pin_digest ? null : local.ecr ? data.aws_ecr_image.image[0].image_digest : data.docker_registry_image.image[0].sha256_digest
   image_reference = var.pin_digest ? "${local.image}@${local.image_digest}" : "${local.image}:${local.image_tag}"
 
-  # Secrets Manager values exposed as environment variables
-  secrets = var.secrets == null ? {} : {
-    secrets = [
-      for name, key in var.secrets.vars :
-      { name = name, valueFrom = "${var.secrets.arn}:${key}::" }
-    ]
+  # Secrets Manager values and SSM parameters exposed as environment variables. A parameter given
+  # by name is in the provider's region and account
+  secret_entries = var.secrets == null ? [] : [
+    for name, key in var.secrets.vars :
+    { name = name, valueFrom = "${var.secrets.arn}:${key}::" }
+  ]
+  parameter_arns = {
+    for name, parameter in var.parameters : name => (
+      startswith(parameter, "arn:") ? parameter :
+      "arn:${data.aws_partition.current.partition}:ssm:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:parameter/${trimprefix(parameter, "/")}"
+    )
+  }
+  parameter_entries = [for name, arn in local.parameter_arns : { name = name, valueFrom = arn }]
+  secrets = length(local.secret_entries) + length(local.parameter_entries) == 0 ? {} : {
+    secrets = concat(local.secret_entries, local.parameter_entries)
   }
 
   container_definition = merge(

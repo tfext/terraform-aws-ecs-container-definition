@@ -130,3 +130,9 @@ variable "secrets" {
   default     = null
   description = "Secrets Manager JSON secret to expose as environment variables: arn of the secret, and vars mapping each environment variable name to its key in the secret"
 }
+
+variable "parameters" {
+  type        = map(string)
+  default     = {}
+  description = "SSM parameters to expose as environment variables: each environment variable name mapped to its parameter's ARN, or its name (/path/name) in the provider's region and account"
+}
