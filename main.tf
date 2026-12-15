@@ -99,6 +99,7 @@ locals {
       image             = local.image_reference
     },
     var.max_memory == null ? {} : { memory = var.max_memory },
+    var.stop_timeout == null ? {} : { stopTimeout = var.stop_timeout },
     var.command == null ? {} : { command = var.command },
     var.entrypoint == null ? {} : { entrypoint = var.entrypoint },
     local.port_mappings,

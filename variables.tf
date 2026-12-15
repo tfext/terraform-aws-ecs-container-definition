@@ -62,6 +62,16 @@ variable "max_memory" {
   default = null
 }
 
+variable "stop_timeout" {
+  type        = number
+  default     = null
+  description = "Seconds ECS waits after stopping the container (SIGTERM) before killing it, 2 to 120. Defaults to ECS's 30 seconds"
+  validation {
+    condition     = var.stop_timeout == null || try(var.stop_timeout >= 2 && var.stop_timeout <= 120 && floor(var.stop_timeout) == var.stop_timeout, false)
+    error_message = "stop_timeout must be a whole number of seconds from 2 to 120"
+  }
+}
+
 variable "service_type" {
   type        = string
   default     = "http"

@@ -16,6 +16,7 @@ Variables
 | `parameters`      | map    | N         | SSM parameters to expose as environment variables: name to parameter ARN or name (default is none). See [Secrets](#secrets) |
 | `aws_logging`     | object | N         | `{ group, region }`: log to CloudWatch instead of Fluentd. `region` defaults to the provider's region                        |
 | `memory_required` | number | N         | Memory capacity to reserve for scaling in MB (default is 128)                                                               |
+| `stop_timeout`    | number | N         | Seconds ECS waits after stopping the container (SIGTERM) before killing it, 2 to 120 (default is ECS's 30 seconds)          |
 | `port`            | string | N         | Inbound port to expose for service APIs (default is none)                                                                   |
 | `rails`           | bool   | N         | Set to true for Ruby on Rails services                                                                                      |
 | `shared_cache`    | bool   | N         | Set to true for Rails services that are [MemCache enabled](https://bitbucket.org/didjatv/didja_rails/src/master/README.md). |
